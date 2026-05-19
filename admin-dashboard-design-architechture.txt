@@ -1,0 +1,3749 @@
+# SaaS Admin Dashboard Starter Kit — Production-Ready Common Modules
+
+This document defines the **common admin dashboard system** that can be reused across multiple SaaS products.
+
+Goal:
+- Build once
+- Reuse in every SaaS
+- Support real production needs
+- Avoid missing core dashboard features
+
+---
+
+## 1) Product Scope
+
+This starter kit is the **admin control panel** for a SaaS product.
+
+It should support:
+
+- Authentication
+- Dashboard overview
+- Users / customers
+- Roles & permissions
+- Plans & billing
+- Analytics
+- Notifications
+- Settings
+- Integrations
+- Logs / audit trail
+- Support / help
+- Data management
+- Feature flags
+- API access
+
+This is not a product-specific dashboard.  
+It is a **common SaaS management framework**.
+
+---
+
+## 2) Information Architecture
+
+```text
+Auth
+ ├── Login
+ ├── Register
+ ├── Forgot Password
+ └── Reset Password
+
+Main App
+ ├── Dashboard
+ ├── Users
+ ├── Roles & Permissions
+ ├── Billing
+ ├── Analytics
+ ├── Notifications
+ ├── Activity Logs
+ ├── Integrations
+ ├── API Keys
+ ├── Settings
+ ├── Support
+ └── System / Health
+
+
+---
+
+3) Global Layout
+
+Desktop Layout
+
+Left sidebar
+
+Top navbar
+
+Main content area
+
+Right drawer / contextual panel optional
+
+
+Sidebar Behavior
+
+Collapsible
+
+Active state highlight
+
+Icon + label
+
+Nested submenus
+
+Permission-based menu visibility
+
+
+Top Navbar
+
+Global search
+
+Notification bell
+
+Workspace selector [optional]
+
+Profile dropdown
+
+Theme switch
+
+Quick action button
+
+
+
+---
+
+4) Global UI States
+
+Every page should support:
+
+Loading state
+
+Empty state
+
+Error state
+
+Permission denied state
+
+No results state
+
+Offline / server unavailable state
+
+Success / toast feedback
+
+
+
+---
+
+5) Global Actions
+
+Common actions across the dashboard:
+
+Create
+
+Edit
+
+Delete
+
+View details
+
+Duplicate
+
+Archive
+
+Restore
+
+Export
+
+Import
+
+Search
+
+Filter
+
+Sort
+
+Bulk select
+
+Bulk action
+
+Refresh
+
+Download
+
+Share
+
+Copy link
+
+Invite
+
+Resend email
+
+Change status
+
+Assign role
+
+
+
+---
+
+6) Dashboard Page
+
+Route
+
+/dashboard
+
+Purpose
+
+Show system summary and recent business activity.
+
+Sections
+
+Stat cards
+
+Revenue chart
+
+Usage chart
+
+Recent activity
+
+Recent users/customers
+
+Recent transactions/orders
+
+System alerts
+
+Quick actions
+
+
+Typical Stat Cards
+
+Total users
+
+Active users
+
+New signups
+
+Revenue
+
+MRR / ARR
+
+Conversion rate
+
+Churn rate
+
+Open tickets
+
+API usage
+
+Storage usage
+
+
+Charts
+
+Line chart: revenue over time
+
+Bar chart: signups or usage
+
+Donut chart: plan distribution
+
+Area chart: growth trend
+
+
+Actions
+
+Date range filter
+
+Compare previous period
+
+Export report
+
+Refresh data
+
+Drill down into details
+
+
+Empty States
+
+No data yet
+
+Start by adding users / data
+
+
+
+---
+
+7) Users Page
+
+Route
+
+/users
+
+Purpose
+
+Manage customers, admins, or system users.
+
+Table Columns
+
+Avatar
+
+Name
+
+Email
+
+Role
+
+Status
+
+Plan
+
+Last login
+
+Created date
+
+Actions
+
+
+Filters
+
+Search by name/email
+
+Role filter
+
+Status filter
+
+Plan filter
+
+Date range
+
+Country [optional]
+
+
+Actions
+
+View profile
+
+Edit user
+
+Suspend / activate
+
+Delete
+
+Reset password
+
+Change role
+
+Resend verification email
+
+Impersonate [admin only, optional]
+
+
+Pagination
+
+10 / 25 / 50 / 100 per page
+
+Server-side pagination preferred
+
+Total count visible
+
+Next / previous
+
+Page number jump
+
+
+Detail Page
+
+/users/:id
+
+Sections:
+
+Profile info
+
+Usage summary
+
+Activity history
+
+Billing summary
+
+Login sessions
+
+Notes / tags
+
+Internal admin actions
+
+
+
+---
+
+8) Roles & Permissions Page
+
+Route
+
+/roles
+
+Purpose
+
+Control access for admin, staff, moderator, support, etc.
+
+Roles
+
+Owner
+
+Admin
+
+Manager
+
+Support
+
+Staff
+
+Viewer
+
+Custom role
+
+
+Permissions
+
+Read users
+
+Create users
+
+Edit users
+
+Delete users
+
+View billing
+
+Manage billing
+
+View analytics
+
+Export data
+
+Manage integrations
+
+Manage roles
+
+View audit logs
+
+Manage settings
+
+
+Actions
+
+Create role
+
+Edit role
+
+Duplicate role
+
+Delete role
+
+Assign permissions
+
+
+UI
+
+Permission matrix
+
+Toggle-based permissions
+
+Grouped by module
+
+
+
+---
+
+9) Billing Page
+
+Route
+
+/billing
+
+Purpose
+
+Manage subscription, invoices, payment status, and usage limits.
+
+Sections
+
+Current plan card
+
+Usage meters
+
+Payment method
+
+Invoice list
+
+Billing history
+
+Upgrade CTA
+
+Trial status
+
+Renewal date
+
+
+Actions
+
+Upgrade plan
+
+Downgrade plan
+
+Cancel subscription
+
+Update payment method
+
+Download invoice
+
+Retry failed payment
+
+Apply coupon
+
+View usage details
+
+
+Chart Ideas
+
+Monthly revenue
+
+Plan distribution
+
+Usage vs limit
+
+
+Table Columns for Invoices
+
+Invoice ID
+
+Date
+
+Amount
+
+Status
+
+Download
+
+
+
+---
+
+10) Analytics Page
+
+Route
+
+/analytics
+
+Purpose
+
+Show performance, growth, engagement, retention, and conversion.
+
+Sections
+
+Overview metrics
+
+Time-based charts
+
+Funnel analytics
+
+Retention chart
+
+Cohort chart [optional]
+
+Plan conversion chart
+
+Feature usage chart
+
+
+Metrics
+
+Visits
+
+Signups
+
+Activation rate
+
+Retention rate
+
+Churn rate
+
+Conversion rate
+
+Revenue
+
+ARPU
+
+LTV [optional]
+
+
+Filters
+
+Date range
+
+Plan
+
+Segment
+
+Source
+
+Country
+
+User role
+
+
+Actions
+
+Export CSV
+
+Export PDF
+
+Compare period
+
+Save view
+
+Share report
+
+
+
+---
+
+11) Notifications Page
+
+Route
+
+/notifications
+
+Purpose
+
+Centralized notification history and delivery control.
+
+Notification Types
+
+System alerts
+
+Billing alerts
+
+Security alerts
+
+Feature announcements
+
+Product updates
+
+User activity alerts
+
+
+Actions
+
+Mark as read
+
+Mark all read
+
+Delete
+
+Snooze
+
+Filter by type
+
+Toggle email alerts
+
+Toggle in-app alerts
+
+
+UI
+
+Notification list
+
+Unread badge
+
+Read/unread states
+
+Timestamp
+
+Deep link action
+
+
+
+---
+
+12) Activity Logs / Audit Logs Page
+
+Route
+
+/audit-logs
+
+Purpose
+
+Track all important admin and user actions.
+
+Log Fields
+
+Actor
+
+Action
+
+Target object
+
+Timestamp
+
+IP address
+
+Device
+
+Status
+
+Metadata
+
+
+Examples
+
+User created
+
+Role changed
+
+Subscription upgraded
+
+Payment failed
+
+Integration connected
+
+Settings updated
+
+
+Actions
+
+Filter by action
+
+Filter by user
+
+Search logs
+
+Export logs
+
+View full metadata
+
+
+Pagination
+
+Server-side required
+
+Infinite scroll optional, but table pagination is better for admin data
+
+
+
+---
+
+13) Integrations Page
+
+Route
+
+/integrations
+
+Purpose
+
+Manage third-party services and app connections.
+
+Common Integrations
+
+Email service
+
+Payment gateway
+
+Webhook endpoints
+
+CRM
+
+Storage / CDN
+
+Analytics provider
+
+SMS gateway
+
+AI provider
+
+Social login provider
+
+
+UI Sections
+
+Connected integrations
+
+Available integrations
+
+Integration status
+
+Credentials / keys
+
+Health checks
+
+
+Actions
+
+Connect
+
+Reconnect
+
+Disconnect
+
+Test connection
+
+Edit credentials
+
+View logs
+
+View webhook events
+
+
+
+---
+
+14) API Keys Page
+
+Route
+
+/api-keys
+
+Purpose
+
+Allow secure API access for developers and internal apps.
+
+Fields
+
+Key name
+
+Key prefix
+
+Scope
+
+Created date
+
+Last used
+
+Status
+
+
+Actions
+
+Create key
+
+Copy key
+
+Revoke key
+
+Regenerate key
+
+Restrict scope
+
+
+Security Rules
+
+Show secret only once
+
+Encrypt at rest
+
+Rotate keys
+
+Rate limit usage
+
+
+
+---
+
+15) Webhooks Page
+
+Route
+
+/webhooks
+
+Purpose
+
+Manage outbound and inbound webhook events.
+
+Sections
+
+Webhook endpoints
+
+Event subscriptions
+
+Delivery logs
+
+Retry history
+
+
+Actions
+
+Add endpoint
+
+Edit endpoint
+
+Delete endpoint
+
+Test webhook
+
+Retry failed delivery
+
+Enable / disable events
+
+
+Useful Events
+
+User created
+
+Order created
+
+Payment succeeded
+
+Subscription canceled
+
+Ticket opened
+
+Integration failed
+
+
+
+---
+
+16) Settings Page
+
+Route
+
+/settings
+
+Tabs / Sections
+
+Profile
+
+Account
+
+Security
+
+Appearance
+
+Preferences
+
+Company / Business
+
+Notifications
+
+Language
+
+Data & privacy
+
+API / developer settings
+
+
+Actions
+
+Edit profile
+
+Change email
+
+Change password
+
+Enable 2FA
+
+Update timezone
+
+Update language
+
+Set theme
+
+Delete account
+
+
+
+---
+
+17) Security Settings
+
+Route
+
+/settings/security
+
+Features
+
+Password change
+
+2FA setup
+
+Recovery codes
+
+Active sessions
+
+Login history
+
+Device management
+
+Suspicious login alerts
+
+
+Actions
+
+Log out all sessions
+
+Revoke device
+
+Enable 2FA
+
+Download recovery codes
+
+
+
+---
+
+18) Appearance / Preferences
+
+Route
+
+/settings/appearance
+
+Options
+
+Light mode
+
+Dark mode
+
+System mode
+
+Sidebar density
+
+Table density
+
+Language
+
+Timezone
+
+Date format
+
+Currency format
+
+
+
+---
+
+19) Support Page
+
+Route
+
+/support
+
+Purpose
+
+Help users get assistance fast.
+
+Sections
+
+Help center
+
+FAQ
+
+Contact support
+
+Open tickets
+
+Live chat [optional]
+
+Feature request
+
+Bug report
+
+
+Actions
+
+Create ticket
+
+Attach file
+
+Track ticket status
+
+Search docs
+
+
+
+---
+
+20) Help Center / Docs
+
+Route
+
+/docs
+
+Contents
+
+Getting started
+
+Billing help
+
+Integration help
+
+API docs
+
+Troubleshooting
+
+Security guide
+
+
+UX Notes
+
+Searchable docs
+
+Category sidebar
+
+Article breadcrumbs
+
+Related articles
+
+
+
+---
+
+21) System Health Page
+
+Route
+
+/system-health
+
+Purpose
+
+Show technical health of the SaaS platform.
+
+Metrics
+
+API uptime
+
+Response time
+
+Queue status
+
+DB health
+
+Worker status
+
+Integration status
+
+Cache hit rate
+
+
+Actions
+
+Refresh status
+
+View incidents
+
+View logs
+
+Retry failed jobs
+
+
+
+---
+
+22) Feature Flags Page
+
+Route
+
+/feature-flags
+
+Purpose
+
+Control feature rollout safely.
+
+Features
+
+Enable / disable feature
+
+Per plan rollout
+
+Internal beta access
+
+Environment-specific toggles
+
+
+Actions
+
+Create flag
+
+Edit flag
+
+Roll out percentage
+
+Target specific users
+
+
+
+---
+
+23) Content / CMS Settings [Optional]
+
+Route
+
+/content
+
+Purpose
+
+Manage app-wide text and system content.
+
+Examples
+
+Homepage copy
+
+Pricing text
+
+Email templates
+
+Notification templates
+
+Landing page templates
+
+
+Actions
+
+Edit
+
+Preview
+
+Publish
+
+Revert changes
+
+
+
+---
+
+24) Team Members Page [Optional for single SaaS, useful later]
+
+Route
+
+/team
+
+Purpose
+
+Manage internal staff or collaborators.
+
+Table Columns
+
+Name
+
+Email
+
+Role
+
+Invite status
+
+Last active
+
+
+Actions
+
+Invite member
+
+Resend invite
+
+Change role
+
+Remove member
+
+
+
+---
+
+25) Custom Fields / Metadata [Optional]
+
+Route
+
+/custom-fields
+
+Purpose
+
+Allow flexible user-defined properties.
+
+Use Cases
+
+CRM-like systems
+
+Orders
+
+Customers
+
+Leads
+
+Projects
+
+
+Actions
+
+Add field
+
+Edit field
+
+Delete field
+
+Set required
+
+Set field type
+
+
+
+---
+
+26) Import / Export Page
+
+Route
+
+/data-import-export
+
+Purpose
+
+Allow data portability.
+
+Import Formats
+
+CSV
+
+XLSX
+
+JSON
+
+
+Export Formats
+
+CSV
+
+XLSX
+
+JSON
+
+PDF [reports]
+
+
+Actions
+
+Upload file
+
+Map columns
+
+Validate rows
+
+Start import
+
+Download export
+
+
+
+---
+
+27) Search System
+
+Global Search
+
+Accessible from top navbar.
+
+Search Targets
+
+Users
+
+Orders
+
+Payments
+
+Tickets
+
+Logs
+
+Integrations
+
+Settings items
+
+
+Behaviors
+
+Keyboard shortcut CMD + K
+
+Search suggestions
+
+Recent searches
+
+Quick navigation
+
+
+
+---
+
+28) Tables — Required Standard Features
+
+Every admin table should support:
+
+Search
+
+Filter
+
+Sort
+
+Pagination
+
+Row actions
+
+Bulk actions
+
+Column visibility toggle
+
+Sticky header
+
+Export
+
+Loading skeleton
+
+Empty state
+
+
+Recommended Table UX
+
+Desktop: full table
+
+Mobile: card list or horizontal scroll
+
+Server-side pagination for large data
+
+
+
+---
+
+29) Charts — Required Standard Features
+
+Every analytics page should support:
+
+Date range picker
+
+Tooltip hover
+
+Compare period
+
+Legend toggle
+
+Download chart image
+
+Responsive resize
+
+
+Common Chart Types
+
+Line
+
+Area
+
+Bar
+
+Doughnut
+
+Pie
+
+Funnel
+
+Heatmap [optional]
+
+
+
+---
+
+30) Modal / Drawer System
+
+Use Cases
+
+Create item
+
+Edit item
+
+Confirm delete
+
+View details
+
+Quick actions
+
+
+Rules
+
+No full-page reload for quick actions
+
+Escape closes modal
+
+Backdrop click closes modal where safe
+
+Large forms use drawer or full-screen modal
+
+
+
+---
+
+31) Form System
+
+Every form should include:
+
+Labels
+
+Helper text
+
+Validation
+
+Inline errors
+
+Submit loading state
+
+Disabled state
+
+Reset / cancel button
+
+
+Validation Rules
+
+Required fields
+
+Email format
+
+Min/max length
+
+Unique value check
+
+File size/type validation
+
+
+
+---
+
+32) Empty State Design
+
+Every page needs a thoughtful empty state.
+
+Example Empty States
+
+No users yet
+
+No invoices yet
+
+No integrations connected
+
+No analytics available
+
+No notifications yet
+
+
+Empty State Actions
+
+Create first item
+
+Import data
+
+Connect integration
+
+Read documentation
+
+
+
+---
+
+33) Loading State Design
+
+Required
+
+Skeleton cards
+
+Skeleton tables
+
+Skeleton charts
+
+Button loading spinner
+
+Page-level loader
+
+
+Notes
+
+Avoid blank white screens
+
+Use shimmer or skeleton placeholders
+
+Keep loading under control with caching
+
+
+
+---
+
+34) Error State Design
+
+Must Show
+
+Clear error message
+
+Human-readable explanation
+
+Retry button
+
+Support link when needed
+
+
+Example Errors
+
+Network error
+
+Unauthorized
+
+Session expired
+
+Permission denied
+
+API timeout
+
+Payment failed
+
+
+
+---
+
+35) Permissions-Based UI
+
+UI Behavior
+
+If user lacks permission:
+
+Hide menu item
+
+Disable action
+
+Show tooltip explanation
+
+Redirect to 403 page when necessary
+
+
+Permission Examples
+
+users.read
+
+users.write
+
+billing.manage
+
+analytics.read
+
+settings.update
+
+integrations.manage
+
+
+
+---
+
+36) Notification Feedback System
+
+Types
+
+Success toast
+
+Error toast
+
+Warning toast
+
+Info toast
+
+
+Best Practice
+
+Use toast for quick feedback
+
+Use inline message for form errors
+
+Use banners for system-wide alerts
+
+
+
+---
+
+37) Recommended Sidebar Menu for Starter Kit
+
+Dashboard
+Users
+Roles & Permissions
+Billing
+Analytics
+Notifications
+Activity Logs
+Integrations
+API Keys
+Webhooks
+Settings
+Support
+System Health
+
+Optional modules can be hidden if not used.
+
+
+---
+
+38) Recommended Page Order for MVP
+
+MVP First
+
+1. Dashboard
+
+
+2. Users
+
+
+3. Billing
+
+
+4. Settings
+
+
+5. Notifications
+
+
+
+Next Phase
+
+6. Analytics
+
+
+7. Roles & Permissions
+
+
+8. Activity Logs
+
+
+9. Integrations
+
+
+10. API Keys
+
+
+
+Later
+
+11. Webhooks
+
+
+12. System Health
+
+
+13. Feature Flags
+
+
+14. Docs
+
+
+15. Support center
+
+
+
+
+---
+
+39) Common Reusable Components
+
+Build these once and reuse everywhere:
+
+App shell
+
+Sidebar
+
+Topbar
+
+Breadcrumbs
+
+Page header
+
+Stat card
+
+Data table
+
+Search input
+
+Date range picker
+
+Filter chips
+
+Tabs
+
+Modal
+
+Drawer
+
+Toast
+
+Badge
+
+Avatar
+
+Switch
+
+Checkbox
+
+Radio
+
+Dropdown menu
+
+Pagination
+
+Empty state card
+
+Skeleton loader
+
+Confirmation dialog
+
+Chart container
+
+Activity item
+
+
+
+---
+
+40) Production-Ready Checklist
+
+Before calling the starter kit production-ready, ensure:
+
+Auth flow complete
+
+Role-based access control implemented
+
+Server-side pagination working
+
+Search and filters working
+
+Loading/empty/error states implemented
+
+Responsive behavior verified
+
+Audit logs enabled
+
+Billing pages ready
+
+Notification system working
+
+Form validation complete
+
+API error handling normalized
+
+Reusable layout system built
+
+Theme support available
+
+Docs/help page available
+
+Accessibility checked
+
+
+
+---
+
+41) Design Principles
+
+Simple first
+
+Fast actions
+
+Minimal clicks
+
+Clear hierarchy
+
+Reusable patterns
+
+Data-driven UI
+
+Mobile responsive
+
+Accessible by default
+
+Production-ready behavior
+
+
+
+---
+
+42) Final Starter Kit Vision
+
+This starter kit should let you create any SaaS dashboard with the same base structure:
+
+Users manage accounts
+
+Admin controls access
+
+Billing handles subscriptions
+
+Analytics shows growth
+
+Integrations connect tools
+
+Logs keep the system safe
+
+Settings configure the app
+
+
+Build this once, then plug in product-specific modules later.
+
+
+---
+
+I can turn this into a cleaner Figma-ready version next, with exact page sections and component hierarchy for each screen.# SaaS Admin Dashboard Starter Kit — Production-Ready Common Modules
+
+This document defines the **common admin dashboard system** that can be reused across multiple SaaS products.
+
+Goal:
+- Build once
+- Reuse in every SaaS
+- Support real production needs
+- Avoid missing core dashboard features
+
+---
+
+## 1) Product Scope
+
+This starter kit is the **admin control panel** for a SaaS product.
+
+It should support:
+
+- Authentication
+- Dashboard overview
+- Users / customers
+- Roles & permissions
+- Plans & billing
+- Analytics
+- Notifications
+- Settings
+- Integrations
+- Logs / audit trail
+- Support / help
+- Data management
+- Feature flags
+- API access
+
+This is not a product-specific dashboard.  
+It is a **common SaaS management framework**.
+
+---
+
+## 2) Information Architecture
+
+```text
+Auth
+ ├── Login
+ ├── Register
+ ├── Forgot Password
+ └── Reset Password
+
+Main App
+ ├── Dashboard
+ ├── Users
+ ├── Roles & Permissions
+ ├── Billing
+ ├── Analytics
+ ├── Notifications
+ ├── Activity Logs
+ ├── Integrations
+ ├── API Keys
+ ├── Settings
+ ├── Support
+ └── System / Health
+
+
+---
+
+3) Global Layout
+
+Desktop Layout
+
+Left sidebar
+
+Top navbar
+
+Main content area
+
+Right drawer / contextual panel optional
+
+
+Sidebar Behavior
+
+Collapsible
+
+Active state highlight
+
+Icon + label
+
+Nested submenus
+
+Permission-based menu visibility
+
+
+Top Navbar
+
+Global search
+
+Notification bell
+
+Workspace selector [optional]
+
+Profile dropdown
+
+Theme switch
+
+Quick action button
+
+
+
+---
+
+4) Global UI States
+
+Every page should support:
+
+Loading state
+
+Empty state
+
+Error state
+
+Permission denied state
+
+No results state
+
+Offline / server unavailable state
+
+Success / toast feedback
+
+
+
+---
+
+5) Global Actions
+
+Common actions across the dashboard:
+
+Create
+
+Edit
+
+Delete
+
+View details
+
+Duplicate
+
+Archive
+
+Restore
+
+Export
+
+Import
+
+Search
+
+Filter
+
+Sort
+
+Bulk select
+
+Bulk action
+
+Refresh
+
+Download
+
+Share
+
+Copy link
+
+Invite
+
+Resend email
+
+Change status
+
+Assign role
+
+
+
+---
+
+6) Dashboard Page
+
+Route
+
+/dashboard
+
+Purpose
+
+Show system summary and recent business activity.
+
+Sections
+
+Stat cards
+
+Revenue chart
+
+Usage chart
+
+Recent activity
+
+Recent users/customers
+
+Recent transactions/orders
+
+System alerts
+
+Quick actions
+
+
+Typical Stat Cards
+
+Total users
+
+Active users
+
+New signups
+
+Revenue
+
+MRR / ARR
+
+Conversion rate
+
+Churn rate
+
+Open tickets
+
+API usage
+
+Storage usage
+
+
+Charts
+
+Line chart: revenue over time
+
+Bar chart: signups or usage
+
+Donut chart: plan distribution
+
+Area chart: growth trend
+
+
+Actions
+
+Date range filter
+
+Compare previous period
+
+Export report
+
+Refresh data
+
+Drill down into details
+
+
+Empty States
+
+No data yet
+
+Start by adding users / data
+
+
+
+---
+
+7) Users Page
+
+Route
+
+/users
+
+Purpose
+
+Manage customers, admins, or system users.
+
+Table Columns
+
+Avatar
+
+Name
+
+Email
+
+Role
+
+Status
+
+Plan
+
+Last login
+
+Created date
+
+Actions
+
+
+Filters
+
+Search by name/email
+
+Role filter
+
+Status filter
+
+Plan filter
+
+Date range
+
+Country [optional]
+
+
+Actions
+
+View profile
+
+Edit user
+
+Suspend / activate
+
+Delete
+
+Reset password
+
+Change role
+
+Resend verification email
+
+Impersonate [admin only, optional]
+
+
+Pagination
+
+10 / 25 / 50 / 100 per page
+
+Server-side pagination preferred
+
+Total count visible
+
+Next / previous
+
+Page number jump
+
+
+Detail Page
+
+/users/:id
+
+Sections:
+
+Profile info
+
+Usage summary
+
+Activity history
+
+Billing summary
+
+Login sessions
+
+Notes / tags
+
+Internal admin actions
+
+
+
+---
+
+8) Roles & Permissions Page
+
+Route
+
+/roles
+
+Purpose
+
+Control access for admin, staff, moderator, support, etc.
+
+Roles
+
+Owner
+
+Admin
+
+Manager
+
+Support
+
+Staff
+
+Viewer
+
+Custom role
+
+
+Permissions
+
+Read users
+
+Create users
+
+Edit users
+
+Delete users
+
+View billing
+
+Manage billing
+
+View analytics
+
+Export data
+
+Manage integrations
+
+Manage roles
+
+View audit logs
+
+Manage settings
+
+
+Actions
+
+Create role
+
+Edit role
+
+Duplicate role
+
+Delete role
+
+Assign permissions
+
+
+UI
+
+Permission matrix
+
+Toggle-based permissions
+
+Grouped by module
+
+
+
+---
+
+9) Billing Page
+
+Route
+
+/billing
+
+Purpose
+
+Manage subscription, invoices, payment status, and usage limits.
+
+Sections
+
+Current plan card
+
+Usage meters
+
+Payment method
+
+Invoice list
+
+Billing history
+
+Upgrade CTA
+
+Trial status
+
+Renewal date
+
+
+Actions
+
+Upgrade plan
+
+Downgrade plan
+
+Cancel subscription
+
+Update payment method
+
+Download invoice
+
+Retry failed payment
+
+Apply coupon
+
+View usage details
+
+
+Chart Ideas
+
+Monthly revenue
+
+Plan distribution
+
+Usage vs limit
+
+
+Table Columns for Invoices
+
+Invoice ID
+
+Date
+
+Amount
+
+Status
+
+Download
+
+
+
+---
+
+10) Analytics Page
+
+Route
+
+/analytics
+
+Purpose
+
+Show performance, growth, engagement, retention, and conversion.
+
+Sections
+
+Overview metrics
+
+Time-based charts
+
+Funnel analytics
+
+Retention chart
+
+Cohort chart [optional]
+
+Plan conversion chart
+
+Feature usage chart
+
+
+Metrics
+
+Visits
+
+Signups
+
+Activation rate
+
+Retention rate
+
+Churn rate
+
+Conversion rate
+
+Revenue
+
+ARPU
+
+LTV [optional]
+
+
+Filters
+
+Date range
+
+Plan
+
+Segment
+
+Source
+
+Country
+
+User role
+
+
+Actions
+
+Export CSV
+
+Export PDF
+
+Compare period
+
+Save view
+
+Share report
+
+
+
+---
+
+11) Notifications Page
+
+Route
+
+/notifications
+
+Purpose
+
+Centralized notification history and delivery control.
+
+Notification Types
+
+System alerts
+
+Billing alerts
+
+Security alerts
+
+Feature announcements
+
+Product updates
+
+User activity alerts
+
+
+Actions
+
+Mark as read
+
+Mark all read
+
+Delete
+
+Snooze
+
+Filter by type
+
+Toggle email alerts
+
+Toggle in-app alerts
+
+
+UI
+
+Notification list
+
+Unread badge
+
+Read/unread states
+
+Timestamp
+
+Deep link action
+
+
+
+---
+
+12) Activity Logs / Audit Logs Page
+
+Route
+
+/audit-logs
+
+Purpose
+
+Track all important admin and user actions.
+
+Log Fields
+
+Actor
+
+Action
+
+Target object
+
+Timestamp
+
+IP address
+
+Device
+
+Status
+
+Metadata
+
+
+Examples
+
+User created
+
+Role changed
+
+Subscription upgraded
+
+Payment failed
+
+Integration connected
+
+Settings updated
+
+
+Actions
+
+Filter by action
+
+Filter by user
+
+Search logs
+
+Export logs
+
+View full metadata
+
+
+Pagination
+
+Server-side required
+
+Infinite scroll optional, but table pagination is better for admin data
+
+
+
+---
+
+13) Integrations Page
+
+Route
+
+/integrations
+
+Purpose
+
+Manage third-party services and app connections.
+
+Common Integrations
+
+Email service
+
+Payment gateway
+
+Webhook endpoints
+
+CRM
+
+Storage / CDN
+
+Analytics provider
+
+SMS gateway
+
+AI provider
+
+Social login provider
+
+
+UI Sections
+
+Connected integrations
+
+Available integrations
+
+Integration status
+
+Credentials / keys
+
+Health checks
+
+
+Actions
+
+Connect
+
+Reconnect
+
+Disconnect
+
+Test connection
+
+Edit credentials
+
+View logs
+
+View webhook events
+
+
+
+---
+
+14) API Keys Page
+
+Route
+
+/api-keys
+
+Purpose
+
+Allow secure API access for developers and internal apps.
+
+Fields
+
+Key name
+
+Key prefix
+
+Scope
+
+Created date
+
+Last used
+
+Status
+
+
+Actions
+
+Create key
+
+Copy key
+
+Revoke key
+
+Regenerate key
+
+Restrict scope
+
+
+Security Rules
+
+Show secret only once
+
+Encrypt at rest
+
+Rotate keys
+
+Rate limit usage
+
+
+
+---
+
+15) Webhooks Page
+
+Route
+
+/webhooks
+
+Purpose
+
+Manage outbound and inbound webhook events.
+
+Sections
+
+Webhook endpoints
+
+Event subscriptions
+
+Delivery logs
+
+Retry history
+
+
+Actions
+
+Add endpoint
+
+Edit endpoint
+
+Delete endpoint
+
+Test webhook
+
+Retry failed delivery
+
+Enable / disable events
+
+
+Useful Events
+
+User created
+
+Order created
+
+Payment succeeded
+
+Subscription canceled
+
+Ticket opened
+
+Integration failed
+
+
+
+---
+
+16) Settings Page
+
+Route
+
+/settings
+
+Tabs / Sections
+
+Profile
+
+Account
+
+Security
+
+Appearance
+
+Preferences
+
+Company / Business
+
+Notifications
+
+Language
+
+Data & privacy
+
+API / developer settings
+
+
+Actions
+
+Edit profile
+
+Change email
+
+Change password
+
+Enable 2FA
+
+Update timezone
+
+Update language
+
+Set theme
+
+Delete account
+
+
+
+---
+
+17) Security Settings
+
+Route
+
+/settings/security
+
+Features
+
+Password change
+
+2FA setup
+
+Recovery codes
+
+Active sessions
+
+Login history
+
+Device management
+
+Suspicious login alerts
+
+
+Actions
+
+Log out all sessions
+
+Revoke device
+
+Enable 2FA
+
+Download recovery codes
+
+
+
+---
+
+18) Appearance / Preferences
+
+Route
+
+/settings/appearance
+
+Options
+
+Light mode
+
+Dark mode
+
+System mode
+
+Sidebar density
+
+Table density
+
+Language
+
+Timezone
+
+Date format
+
+Currency format
+
+
+
+---
+
+19) Support Page
+
+Route
+
+/support
+
+Purpose
+
+Help users get assistance fast.
+
+Sections
+
+Help center
+
+FAQ
+
+Contact support
+
+Open tickets
+
+Live chat [optional]
+
+Feature request
+
+Bug report
+
+
+Actions
+
+Create ticket
+
+Attach file
+
+Track ticket status
+
+Search docs
+
+
+
+---
+
+20) Help Center / Docs
+
+Route
+
+/docs
+
+Contents
+
+Getting started
+
+Billing help
+
+Integration help
+
+API docs
+
+Troubleshooting
+
+Security guide
+
+
+UX Notes
+
+Searchable docs
+
+Category sidebar
+
+Article breadcrumbs
+
+Related articles
+
+
+
+---
+
+21) System Health Page
+
+Route
+
+/system-health
+
+Purpose
+
+Show technical health of the SaaS platform.
+
+Metrics
+
+API uptime
+
+Response time
+
+Queue status
+
+DB health
+
+Worker status
+
+Integration status
+
+Cache hit rate
+
+
+Actions
+
+Refresh status
+
+View incidents
+
+View logs
+
+Retry failed jobs
+
+
+
+---
+
+22) Feature Flags Page
+
+Route
+
+/feature-flags
+
+Purpose
+
+Control feature rollout safely.
+
+Features
+
+Enable / disable feature
+
+Per plan rollout
+
+Internal beta access
+
+Environment-specific toggles
+
+
+Actions
+
+Create flag
+
+Edit flag
+
+Roll out percentage
+
+Target specific users
+
+
+
+---
+
+23) Content / CMS Settings [Optional]
+
+Route
+
+/content
+
+Purpose
+
+Manage app-wide text and system content.
+
+Examples
+
+Homepage copy
+
+Pricing text
+
+Email templates
+
+Notification templates
+
+Landing page templates
+
+
+Actions
+
+Edit
+
+Preview
+
+Publish
+
+Revert changes
+
+
+
+---
+
+24) Team Members Page [Optional for single SaaS, useful later]
+
+Route
+
+/team
+
+Purpose
+
+Manage internal staff or collaborators.
+
+Table Columns
+
+Name
+
+Email
+
+Role
+
+Invite status
+
+Last active
+
+
+Actions
+
+Invite member
+
+Resend invite
+
+Change role
+
+Remove member
+
+
+
+---
+
+25) Custom Fields / Metadata [Optional]
+
+Route
+
+/custom-fields
+
+Purpose
+
+Allow flexible user-defined properties.
+
+Use Cases
+
+CRM-like systems
+
+Orders
+
+Customers
+
+Leads
+
+Projects
+
+
+Actions
+
+Add field
+
+Edit field
+
+Delete field
+
+Set required
+
+Set field type
+
+
+
+---
+
+26) Import / Export Page
+
+Route
+
+/data-import-export
+
+Purpose
+
+Allow data portability.
+
+Import Formats
+
+CSV
+
+XLSX
+
+JSON
+
+
+Export Formats
+
+CSV
+
+XLSX
+
+JSON
+
+PDF [reports]
+
+
+Actions
+
+Upload file
+
+Map columns
+
+Validate rows
+
+Start import
+
+Download export
+
+
+
+---
+
+27) Search System
+
+Global Search
+
+Accessible from top navbar.
+
+Search Targets
+
+Users
+
+Orders
+
+Payments
+
+Tickets
+
+Logs
+
+Integrations
+
+Settings items
+
+
+Behaviors
+
+Keyboard shortcut CMD + K
+
+Search suggestions
+
+Recent searches
+
+Quick navigation
+
+
+
+---
+
+28) Tables — Required Standard Features
+
+Every admin table should support:
+
+Search
+
+Filter
+
+Sort
+
+Pagination
+
+Row actions
+
+Bulk actions
+
+Column visibility toggle
+
+Sticky header
+
+Export
+
+Loading skeleton
+
+Empty state
+
+
+Recommended Table UX
+
+Desktop: full table
+
+Mobile: card list or horizontal scroll
+
+Server-side pagination for large data
+
+
+
+---
+
+29) Charts — Required Standard Features
+
+Every analytics page should support:
+
+Date range picker
+
+Tooltip hover
+
+Compare period
+
+Legend toggle
+
+Download chart image
+
+Responsive resize
+
+
+Common Chart Types
+
+Line
+
+Area
+
+Bar
+
+Doughnut
+
+Pie
+
+Funnel
+
+Heatmap [optional]
+
+
+
+---
+
+30) Modal / Drawer System
+
+Use Cases
+
+Create item
+
+Edit item
+
+Confirm delete
+
+View details
+
+Quick actions
+
+
+Rules
+
+No full-page reload for quick actions
+
+Escape closes modal
+
+Backdrop click closes modal where safe
+
+Large forms use drawer or full-screen modal
+
+
+
+---
+
+31) Form System
+
+Every form should include:
+
+Labels
+
+Helper text
+
+Validation
+
+Inline errors
+
+Submit loading state
+
+Disabled state
+
+Reset / cancel button
+
+
+Validation Rules
+
+Required fields
+
+Email format
+
+Min/max length
+
+Unique value check
+
+File size/type validation
+
+
+
+---
+
+32) Empty State Design
+
+Every page needs a thoughtful empty state.
+
+Example Empty States
+
+No users yet
+
+No invoices yet
+
+No integrations connected
+
+No analytics available
+
+No notifications yet
+
+
+Empty State Actions
+
+Create first item
+
+Import data
+
+Connect integration
+
+Read documentation
+
+
+
+---
+
+33) Loading State Design
+
+Required
+
+Skeleton cards
+
+Skeleton tables
+
+Skeleton charts
+
+Button loading spinner
+
+Page-level loader
+
+
+Notes
+
+Avoid blank white screens
+
+Use shimmer or skeleton placeholders
+
+Keep loading under control with caching
+
+
+
+---
+
+34) Error State Design
+
+Must Show
+
+Clear error message
+
+Human-readable explanation
+
+Retry button
+
+Support link when needed
+
+
+Example Errors
+
+Network error
+
+Unauthorized
+
+Session expired
+
+Permission denied
+
+API timeout
+
+Payment failed
+
+
+
+---
+
+35) Permissions-Based UI
+
+UI Behavior
+
+If user lacks permission:
+
+Hide menu item
+
+Disable action
+
+Show tooltip explanation
+
+Redirect to 403 page when necessary
+
+
+Permission Examples
+
+users.read
+
+users.write
+
+billing.manage
+
+analytics.read
+
+settings.update
+
+integrations.manage
+
+
+
+---
+
+36) Notification Feedback System
+
+Types
+
+Success toast
+
+Error toast
+
+Warning toast
+
+Info toast
+
+
+Best Practice
+
+Use toast for quick feedback
+
+Use inline message for form errors
+
+Use banners for system-wide alerts
+
+
+
+---
+
+37) Recommended Sidebar Menu for Starter Kit
+
+Dashboard
+Users
+Roles & Permissions
+Billing
+Analytics
+Notifications
+Activity Logs
+Integrations
+API Keys
+Webhooks
+Settings
+Support
+System Health
+
+Optional modules can be hidden if not used.
+
+
+---
+
+38) Recommended Page Order for MVP
+
+MVP First
+
+1. Dashboard
+
+
+2. Users
+
+
+3. Billing
+
+
+4. Settings
+
+
+5. Notifications
+
+
+
+Next Phase
+
+6. Analytics
+
+
+7. Roles & Permissions
+
+
+8. Activity Logs
+
+
+9. Integrations
+
+
+10. API Keys
+
+
+
+Later
+
+11. Webhooks
+
+
+12. System Health
+
+
+13. Feature Flags
+
+
+14. Docs
+
+
+15. Support center
+
+
+
+
+---
+
+39) Common Reusable Components
+
+Build these once and reuse everywhere:
+
+App shell
+
+Sidebar
+
+Topbar
+
+Breadcrumbs
+
+Page header
+
+Stat card
+
+Data table
+
+Search input
+
+Date range picker
+
+Filter chips
+
+Tabs
+
+Modal
+
+Drawer
+
+Toast
+
+Badge
+
+Avatar
+
+Switch
+
+Checkbox
+
+Radio
+
+Dropdown menu
+
+Pagination
+
+Empty state card
+
+Skeleton loader
+
+Confirmation dialog
+
+Chart container
+
+Activity item
+
+
+
+---
+
+40) Production-Ready Checklist
+
+Before calling the starter kit production-ready, ensure:
+
+Auth flow complete
+
+Role-based access control implemented
+
+Server-side pagination working
+
+Search and filters working
+
+Loading/empty/error states implemented
+
+Responsive behavior verified
+
+Audit logs enabled
+
+Billing pages ready
+
+Notification system working
+
+Form validation complete
+
+API error handling normalized
+
+Reusable layout system built
+
+Theme support available
+
+Docs/help page available
+
+Accessibility checked
+
+
+
+---
+
+41) Design Principles
+
+Simple first
+
+Fast actions
+
+Minimal clicks
+
+Clear hierarchy
+
+Reusable patterns
+
+Data-driven UI
+
+Mobile responsive
+
+Accessible by default
+
+Production-ready behavior
+
+
+
+---
+
+42) Final Starter Kit Vision
+
+This starter kit should let you create any SaaS dashboard with the same base structure:
+
+Users manage accounts
+
+Admin controls access
+
+Billing handles subscriptions
+
+Analytics shows growth
+
+Integrations connect tools
+
+Logs keep the system safe
+
+Settings configure the app
+
+
+Build this once, then plug in product-specific modules later.
+
+
+---

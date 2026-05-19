@@ -1,0 +1,30 @@
+import { Injectable, OnModuleDestroy, OnModuleInit, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import Redis from 'ioredis';
+
+@Injectable()
+export class RedisService extends Redis implements OnModuleInit, OnModuleDestroy {
+  private readonly logger = new Logger(RedisService.name);
+
+  constructor(private configService: ConfigService) {
+    super({
+      host: configService.get<string>('REDIS_HOST') || 'localhost',
+      port: parseInt(configService.get<string>('REDIS_PORT') || '6379'),
+      password: configService.get<string>('REDIS_PASSWORD') || undefined,
+      lazyConnect: true,
+    });
+  }
+
+  async onModuleInit() {
+    try {
+      await this.connect();
+      this.logger.log('✅ Redis connected');
+    } catch (err) {
+      this.logger.error('❌ Redis connection failed', err);
+    }
+  }
+
+  async onModuleDestroy() {
+    await this.quit();
+  }
+}

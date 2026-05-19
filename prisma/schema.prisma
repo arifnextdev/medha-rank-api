@@ -1,0 +1,1122 @@
+// Enhanced Prisma Schema with Indexes, Constraints, and Best Practices
+// This is a reference schema showing production-ready patterns
+// Copy the models you need to your actual schema.prisma
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ==================== User Management ====================
+
+model User {
+  id       String  @id @default(cuid())
+  email    String  @unique
+  name     String
+  avatar   String?
+  password String? // Nullable for OAuth users
+  phone    String?
+
+  // Account status
+  status             UserStatus @default(ACTIVE)
+  isEmailVerified    Boolean    @default(false)
+  isTwoFactorEnabled Boolean    @default(false)
+  isSellerVerified   Boolean    @default(false)
+
+  // Security fields
+  blockedUntil    DateTime?
+  lastLoginAt     DateTime?
+  emailVerifiedAt DateTime?
+
+  // Timestamps
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime? // Soft delete
+
+  // Relations
+  accounts             Account[]
+  roles                UserRole[]
+  loginHistory         LoginHistory[]
+  notificationSettings NotificationSettings?
+  notifications        Notification[]
+  blogs                Blog[]
+  blogComments         BlogComment[]
+  auditLogs            AuditLog[]
+  siteSettingsUpdates  SiteSettings[]        @relation("SiteSettingsUpdater")
+  seoSettingsUpdates   SEOSettings[]         @relation("SEOSettingsUpdater")
+  media                Media[]
+  sessions             Session[]
+  deviceTokens         DeviceToken[]
+  subscriptions        Subscription[]
+  payments             Payment[]
+  reports              Report[]
+  broadcastsCreated    Broadcast[]           @relation("BroadcastCreator")
+  userNotesReceived    UserNote[]            @relation("UserNoteTarget")
+  userNotesWritten     UserNote[]            @relation("UserNoteAuthor")
+  tags                 String[]
+
+  // ── MedhaRank quiz relations ──
+  quizProfile      UserProfile?
+  quizSessions     QuizSession[]
+  leaderboardEntries LeaderboardEntry[]
+  referralsSent    Referral[]       @relation("ReferralInviter")
+  referralReceived Referral?        @relation("ReferralInvited")
+  coinTransactions CoinTransaction[]
+  dailyLogins      DailyLogin[]
+
+  // Indexes
+  @@index([email])
+  @@index([status])
+  @@index([createdAt])
+  @@index([deletedAt])
+  @@map("users")
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  BLOCKED
+  SUSPENDED
+  PENDING
+}
+
+// ==================== Authentication ====================
+
+model Account {
+  id                String    @id @default(cuid())
+  userId            String
+  type              String // oauth, credentials
+  provider          String // google, facebook, credentials
+  providerAccountId String? // Provider's user ID
+  refreshToken      String?   @db.Text
+  accessToken       String?   @db.Text
+  expiresAt         DateTime?
+  tokenType         String?
+  scope             String?
+  idToken           String?   @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Composite unique constraint
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+  @@index([provider])
+  @@map("accounts")
+}
+
+model UserOtp {
+  id        String   @id @default(cuid())
+  email     String
+  otp       String
+  type      OtpType  @default(VERIFY_EMAIL)
+  expiresAt DateTime
+
+  createdAt DateTime @default(now())
+
+  // Indexes for performance
+  @@index([email])
+  @@index([otp])
+  @@index([expiresAt])
+  @@map("user_otps")
+}
+
+enum OtpType {
+  VERIFY_EMAIL
+  RESET_PASSWORD
+  TWO_FACTOR
+}
+
+model LoginHistory {
+  id        String       @id @default(cuid())
+  userId    String
+  attempt   LoginAttempt
+  ip        String?
+  userAgent String?      @db.Text
+  country   String?
+  city      String?
+
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Indexes for security monitoring
+  @@index([userId])
+  @@index([createdAt])
+  @@index([ip])
+  @@index([attempt])
+  @@map("login_history")
+}
+
+enum LoginAttempt {
+  SUCCESS
+  FAILED
+  BLOCKED
+  TWO_FACTOR_SENT
+  RESET_PASSWORD
+}
+
+// ==================== RBAC (Role-Based Access Control) ====================
+
+model Role {
+  id          String  @id @default(cuid())
+  name        String  @unique
+  description String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users           UserRole[]
+  rolePermissions RolePermission[]
+
+  @@index([name])
+  @@map("roles")
+}
+
+model Permission {
+  id          String  @id @default(cuid())
+  name        String  @unique // e.g., "users:read", "posts:write"
+  description String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  rolePermissions RolePermission[]
+
+  @@index([name])
+  @@map("permissions")
+}
+
+model UserRole {
+  id     String @id @default(cuid())
+  userId String
+  roleId String
+
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, roleId])
+  @@index([userId])
+  @@index([roleId])
+  @@map("user_roles")
+}
+
+model RolePermission {
+  id           String @id @default(cuid())
+  roleId       String
+  permissionId String
+
+  createdAt DateTime @default(now())
+
+  role        Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permissions Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, permissionId])
+  @@index([roleId])
+  @@index([permissionId])
+  @@map("role_permissions")
+}
+
+// ==================== Notifications ====================
+
+enum NotificationType {
+  BOOKING
+  REVIEW
+  PAYMENT
+  ALERT
+  SYSTEM
+  COUPON
+  WISHLIST
+  EVENT
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  title     String
+  message   String           @db.Text
+  link      String?
+  image     String?
+  read      Boolean          @default(false)
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([type])
+  @@index([read])
+  @@index([createdAt])
+  @@map("notifications")
+}
+
+model NotificationSettings {
+  id         String  @id @default(cuid())
+  userId     String  @unique
+  newBooking Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notification_settings")
+}
+
+// ==================== Audit Log ====================
+
+model AuditLog {
+  id        String  @id @default(cuid())
+  userId    String? // Nullable for system actions
+  action    String // e.g., "user.created", "user.deleted"
+  entity    String // e.g., "User", "Post"
+  entityId  String
+  changes   Json? // Store before/after state
+  ip        String?
+  userAgent String? @db.Text
+
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  // Indexes for audit queries
+  @@index([userId])
+  @@index([action])
+  @@index([entity])
+  @@index([entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+// ==================== Example: Seller Verification ====================
+
+model SellerVerification {
+  id                 String  @id @default(cuid())
+  userId             String  @unique
+  verificationStatus String  @default("PENDING")
+  documentUrl        String?
+  rejectionReason    String? @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([verificationStatus])
+  @@map("seller_verifications")
+}
+
+model Category {
+  id        String         @id @default(ulid())
+  name      String         @unique
+  slug      String         @unique @db.VarChar(255)
+  icon      String?
+  parentId  String?
+  parent    Category?      @relation("CategoryToCategory", fields: [parentId], references: [id], onDelete: Cascade)
+  children  Category[]     @relation("CategoryToCategory")
+  status    CategoryStatus @default(ACTIVE)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  blogs     Blog[]
+
+  @@index([name])
+  @@index([slug])
+  @@map("categories")
+}
+
+enum CategoryStatus {
+  ACTIVE
+  INACTIVE
+}
+
+// ==================== Blog System ====================
+
+model Blog {
+  id      String  @id @default(ulid())
+  title   String  @db.VarChar(255)
+  slug    String  @unique @db.VarChar(300)
+  excerpt String? @db.Text
+  content String  @db.Text
+
+  // Featured image
+  featuredImage String?
+  imageAlt      String? @db.VarChar(255)
+
+  // SEO Fields
+  metaTitle       String?  @db.VarChar(70) // Optimal length for Google
+  metaDescription String?  @db.VarChar(160) // Optimal length for Google
+  focusKeyword    String?  @db.VarChar(100)
+  keywords        String[] // Array of keywords
+
+  // Open Graph / Social Media
+  ogTitle       String? @db.VarChar(70)
+  ogDescription String? @db.VarChar(160)
+  ogImage       String?
+
+  // Twitter Card
+  twitterTitle       String? @db.VarChar(70)
+  twitterDescription String? @db.VarChar(160)
+  twitterImage       String?
+
+  // Schema.org structured data
+  schemaType String? @default("Article") // Article, BlogPosting, NewsArticle
+
+  // Publishing
+  status       BlogStatus @default(DRAFT)
+  publishedAt  DateTime?
+  scheduledFor DateTime?
+
+  // Author
+  authorId String
+  author   User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  // Category
+  categoryId String?
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  // Tags
+  tags BlogTag[]
+
+  // Analytics & Engagement
+  viewCount    Int @default(0)
+  likeCount    Int @default(0)
+  commentCount Int @default(0)
+  shareCount   Int @default(0)
+
+  // SEO Analytics
+  readingTime Int? // in minutes
+  wordCount   Int?
+
+  // Content Features
+  isFeatured    Boolean @default(false)
+  allowComments Boolean @default(true)
+  isIndexable   Boolean @default(true) // For robots meta tag
+
+  // Canonical & Alternate
+  canonicalUrl String?
+
+  // Timestamps
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime? // Soft delete
+
+  // Relations
+  comments  BlogComment[]
+  blogViews BlogView[]
+
+  // Indexes for performance
+  @@index([slug])
+  @@index([status])
+  @@index([authorId])
+  @@index([categoryId])
+  @@index([publishedAt])
+  @@index([isFeatured])
+  @@index([createdAt])
+  @@index([deletedAt])
+  @@index([focusKeyword])
+  @@map("blogs")
+}
+
+enum BlogStatus {
+  DRAFT
+  PUBLISHED
+  SCHEDULED
+  ARCHIVED
+}
+
+model Tag {
+  id          String  @id @default(ulid())
+  name        String  @unique @db.VarChar(50)
+  slug        String  @unique @db.VarChar(60)
+  description String? @db.Text
+
+  // SEO for tag pages
+  metaTitle       String? @db.VarChar(70)
+  metaDescription String? @db.VarChar(160)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  blogs BlogTag[]
+
+  @@index([slug])
+  @@map("tags")
+}
+
+model BlogTag {
+  id     String @id @default(ulid())
+  blogId String
+  tagId  String
+
+  blog Blog @relation(fields: [blogId], references: [id], onDelete: Cascade)
+  tag  Tag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@unique([blogId, tagId])
+  @@index([blogId])
+  @@index([tagId])
+  @@map("blog_tags")
+}
+
+model BlogComment {
+  id       String  @id @default(ulid())
+  blogId   String
+  userId   String?
+  parentId String? // For nested comments
+
+  name    String? @db.VarChar(100) // For guest comments
+  email   String? @db.VarChar(255) // For guest comments
+  content String  @db.Text
+
+  status     CommentStatus @default(PENDING)
+  isApproved Boolean       @default(false)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime? // Soft delete
+
+  blog    Blog          @relation(fields: [blogId], references: [id], onDelete: Cascade)
+  user    User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  parent  BlogComment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies BlogComment[] @relation("CommentReplies")
+
+  @@index([blogId])
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("blog_comments")
+}
+
+enum CommentStatus {
+  PENDING
+  APPROVED
+  SPAM
+  REJECTED
+}
+
+model BlogView {
+  id        String  @id @default(ulid())
+  blogId    String
+  userId    String?
+  ip        String?
+  userAgent String? @db.Text
+  referer   String? @db.Text
+  country   String?
+  city      String?
+
+  createdAt DateTime @default(now())
+
+  blog Blog @relation(fields: [blogId], references: [id], onDelete: Cascade)
+
+  @@index([blogId])
+  @@index([userId])
+  @@index([createdAt])
+  @@index([ip])
+  @@map("blog_views")
+}
+
+// ==================== Media Library ====================
+
+model Media {
+  id         String   @id @default(cuid())
+  filename   String
+  url        String
+  key        String   @unique
+  mimeType   String
+  size       Int
+  folder     String   @default("uploads")
+  uploadedBy String?
+  createdAt  DateTime @default(now())
+
+  uploader User? @relation(fields: [uploadedBy], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([mimeType])
+  @@map("media")
+}
+
+// ==================== CMS Settings ====================
+
+model SiteSettings {
+  id String @id @default(cuid())
+
+  // Basic Information
+  siteName        String  @db.VarChar(255)
+  siteUrl         String  @db.VarChar(500)
+  siteDescription String? @db.Text
+
+  // Branding
+  logo    String? @db.VarChar(500)
+  favicon String? @db.VarChar(500)
+
+  // Contact Information
+  contactEmail   String? @db.VarChar(255)
+  contactPhone   String? @db.VarChar(50)
+  contactAddress String? @db.Text
+
+  // Social Media Links (stored as JSON)
+  socialLinks Json? @default("{}")
+
+  // Business Information
+  businessHours String? @db.Text
+  timezone      String  @default("UTC") @db.VarChar(100)
+  language      String  @default("en") @db.VarChar(10)
+  currency      String  @default("USD") @db.VarChar(10)
+
+  // Audit fields
+  updatedAt DateTime @updatedAt
+  updatedBy String?
+  createdAt DateTime @default(now())
+
+  // Relations
+  updater User? @relation("SiteSettingsUpdater", fields: [updatedBy], references: [id], onDelete: SetNull)
+
+  @@index([updatedAt])
+  @@map("site_settings")
+}
+
+model SEOSettings {
+  id String @id @default(cuid())
+
+  // Meta Tags
+  metaTitle       String?  @db.VarChar(70)
+  metaDescription String?  @db.VarChar(160)
+  metaKeywords    String[] // Array of keywords
+
+  // Open Graph (Facebook)
+  ogTitle       String? @db.VarChar(70)
+  ogDescription String? @db.VarChar(160)
+  ogImage       String? @db.VarChar(500)
+
+  // Twitter Card
+  twitterCard        String? @default("summary_large_image") @db.VarChar(50)
+  twitterTitle       String? @db.VarChar(70)
+  twitterDescription String? @db.VarChar(160)
+  twitterImage       String? @db.VarChar(500)
+  twitterSite        String? @db.VarChar(100)
+  twitterCreator     String? @db.VarChar(100)
+
+  // Canonical & Alternate
+  canonicalUrl String? @db.VarChar(500)
+
+  // Robots Directives (stored as JSON)
+  robotsDirectives Json? @default("{\"index\":true,\"follow\":true,\"noarchive\":false,\"nosnippet\":false,\"noimageindex\":false}")
+
+  // Structured Data
+  structuredData Json?
+
+  // Verification & Analytics
+  googleSiteVerification String? @db.VarChar(255)
+  googleAnalyticsId      String? @db.VarChar(100)
+  googleTagManagerId     String? @db.VarChar(100)
+  facebookPixelId        String? @db.VarChar(100)
+  facebookAppId          String? @db.VarChar(100)
+
+  // Audit fields
+  updatedAt DateTime @updatedAt
+  updatedBy String?
+  createdAt DateTime @default(now())
+
+  // Relations
+  updater User? @relation("SEOSettingsUpdater", fields: [updatedBy], references: [id], onDelete: SetNull)
+
+  @@index([updatedAt])
+  @@map("seo_settings")
+}
+
+// ==================== Sessions ====================
+
+model Session {
+  id               String          @id @default(cuid())
+  userId           String
+  deviceId         String
+  device           String?
+  platform         SessionPlatform
+  ip               String?
+  userAgent        String?         @db.Text
+  refreshTokenHash String
+  lastUsedAt       DateTime        @default(now())
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  createdAt        DateTime        @default(now())
+  user             User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([deviceId])
+  @@map("sessions")
+}
+
+enum SessionPlatform {
+  WEB
+  IOS
+  ANDROID
+  ADMIN
+}
+
+// ==================== Device Tokens ====================
+
+model DeviceToken {
+  id        String         @id @default(cuid())
+  userId    String
+  platform  DevicePlatform
+  token     String         @unique
+  appBuild  String?
+  locale    String?
+  lastSeen  DateTime       @default(now())
+  createdAt DateTime       @default(now())
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, platform])
+  @@map("device_tokens")
+}
+
+enum DevicePlatform {
+  ANDROID
+  IOS
+  WEB_PUSH
+}
+
+// ==================== Billing / Payments ====================
+
+model Plan {
+  id            String          @id @default(cuid())
+  code          String          @unique
+  name          String
+  description   String?
+  amount        Int
+  currency      String          @default("BDT")
+  interval      BillingInterval
+  intervalCount Int             @default(1)
+  features      Json
+  trialDays     Int             @default(0)
+  isPublic      Boolean         @default(true)
+  sortOrder     Int             @default(0)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  subscriptions Subscription[]
+
+  @@map("plans")
+}
+
+model Subscription {
+  id                 String    @id @default(cuid())
+  userId             String
+  planId             String
+  status             SubStatus
+  currentPeriodStart DateTime
+  currentPeriodEnd   DateTime
+  trialEndsAt        DateTime?
+  cancelAtPeriodEnd  Boolean   @default(false)
+  canceledAt         DateTime?
+  lastPaymentId      String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan               Plan      @relation(fields: [planId], references: [id])
+  payments           Payment[]
+
+  @@index([userId, status])
+  @@index([currentPeriodEnd, status])
+  @@map("subscriptions")
+}
+
+model Payment {
+  id             String              @id @default(cuid())
+  userId         String
+  subscriptionId String?
+  provider       PaymentProviderCode
+  providerRef    String
+  method         String?
+  amount         Int
+  currency       String              @default("BDT")
+  status         PaymentStatus
+  customerPhone  String?
+  failureReason  String?
+  rawCallback    Json?
+  refundedAmount Int                 @default(0)
+  paidAt         DateTime?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  user           User                @relation(fields: [userId], references: [id])
+  subscription   Subscription?       @relation(fields: [subscriptionId], references: [id])
+  refunds        Refund[]
+
+  @@unique([provider, providerRef])
+  @@index([userId, status])
+  @@index([status, createdAt])
+  @@map("payments")
+}
+
+model Refund {
+  id        String       @id @default(cuid())
+  paymentId String
+  amount    Int
+  reason    String?
+  refundRef String?
+  status    RefundStatus
+  createdBy String
+  createdAt DateTime     @default(now())
+  payment   Payment      @relation(fields: [paymentId], references: [id])
+
+  @@map("refunds")
+}
+
+enum BillingInterval {
+  MONTH
+  YEAR
+  ONE_TIME
+}
+
+enum SubStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELED
+  EXPIRED
+}
+
+enum PaymentProviderCode {
+  SSLCOMMERZ
+  BKASH
+  NAGAD
+  MANUAL
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  REFUNDED
+}
+
+enum RefundStatus {
+  PENDING
+  DONE
+  FAILED
+}
+
+// ==================== Feature Flags ====================
+model FeatureFlag {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  description String?
+  isEnabled   Boolean  @default(false)
+  rollout     Int      @default(100)
+  audience    Json?
+  createdBy   String?
+  updatedBy   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("feature_flags")
+}
+
+// ==================== Reports ====================
+model Report {
+  id           String       @id @default(cuid())
+  type         String
+  format       ReportFormat
+  status       ReportStatus @default(PENDING)
+  filters      Json?
+  columns      String[]
+  jobId        String?      @unique
+  downloadKey  String?
+  rowCount     Int?
+  fileSize     Int?
+  errorMessage String?
+  createdBy    String
+  completedAt  DateTime?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  creator      User         @relation(fields: [createdBy], references: [id], onDelete: Cascade)
+
+  @@index([createdBy, status])
+  @@index([status, createdAt])
+  @@map("reports")
+}
+
+enum ReportFormat {
+  CSV
+  XLSX
+  PDF
+}
+
+enum ReportStatus {
+  PENDING
+  RUNNING
+  READY
+  FAILED
+}
+
+// ==================== Notification Templates ====================
+model NotificationTemplate {
+  id        String   @id @default(cuid())
+  code      String
+  channel   String
+  locale    String   @default("en")
+  subject   String?
+  body      String   @db.Text
+  variables String[]
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([code, locale, channel])
+  @@index([code, locale])
+  @@map("notification_templates")
+}
+
+// ==================== Broadcasts ====================
+model Broadcast {
+  id                  String          @id @default(cuid())
+  title               String
+  body                String          @db.Text
+  channels            String[]
+  audienceType        String          @default("all")
+  audienceFilters     Json?
+  audienceUserIds     String[]
+  status              BroadcastStatus @default(DRAFT)
+  estimatedRecipients Int             @default(0)
+  sentCount           Int             @default(0)
+  failedCount         Int             @default(0)
+  deeplink            String?
+  templateId          String?
+  scheduleAt          DateTime?
+  sentAt              DateTime?
+  canceledAt          DateTime?
+  createdBy           String
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+  creator             User            @relation("BroadcastCreator", fields: [createdBy], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@map("broadcasts")
+}
+
+enum BroadcastStatus {
+  DRAFT
+  SCHEDULED
+  SENDING
+  SENT
+  CANCELED
+  FAILED
+}
+
+// ==================== User Notes (admin-only) ====================
+model UserNote {
+  id        String   @id @default(cuid())
+  userId    String
+  adminId   String
+  body      String   @db.Text
+  pinned    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation("UserNoteTarget", fields: [userId], references: [id], onDelete: Cascade)
+  admin     User     @relation("UserNoteAuthor", fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("user_notes")
+}
+
+// ==================== MedhaRank Quiz Platform ====================
+
+model UserProfile {
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  coins        Int      @default(0)
+  xp           Int      @default(0)
+  streak       Int      @default(0)
+  lastActiveDate DateTime?
+  referralCode String   @unique @default(cuid())
+
+  // Anti-cheat
+  deviceId     String?
+  deviceIp     String?
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([xp])
+  @@index([coins])
+  @@map("user_profiles")
+}
+
+model QuizCategory {
+  id        String               @id @default(cuid())
+  name      String               @unique
+  namebn    String?
+  icon      String?
+  color     String?
+  isActive  Boolean              @default(true)
+  sortOrder Int                  @default(0)
+
+  questions QuizQuestion[]
+  sessions  QuizSession[]
+
+  createdAt DateTime @default(now())
+
+  @@index([isActive])
+  @@map("quiz_categories")
+}
+
+model QuizQuestion {
+  id            String       @id @default(cuid())
+  categoryId    String
+  category      QuizCategory @relation(fields: [categoryId], references: [id])
+
+  question      String       @db.Text
+  optionA       String
+  optionB       String
+  optionC       String
+  optionD       String
+  correctAnswer String
+  explanation   String?      @db.Text
+  difficulty    QuizDifficulty @default(MEDIUM)
+  isActive      Boolean      @default(true)
+
+  answers       QuizAnswer[]
+
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@index([categoryId])
+  @@index([difficulty])
+  @@index([isActive])
+  @@map("quiz_questions")
+}
+
+enum QuizDifficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+model QuizSession {
+  id             String        @id @default(cuid())
+  userId         String
+  user           User          @relation(fields: [userId], references: [id])
+  categoryId     String?
+  category       QuizCategory? @relation(fields: [categoryId], references: [id])
+
+  totalQuestions Int
+  correctCount   Int           @default(0)
+  score          Int           @default(0)
+  durationSecs   Int?
+  status         QuizSessionStatus @default(IN_PROGRESS)
+  completedAt    DateTime?
+
+  answers        QuizAnswer[]
+
+  createdAt      DateTime      @default(now())
+
+  @@index([userId])
+  @@index([userId, createdAt])
+  @@index([status])
+  @@map("quiz_sessions")
+}
+
+enum QuizSessionStatus {
+  IN_PROGRESS
+  COMPLETED
+  ABANDONED
+}
+
+model QuizAnswer {
+  id             String       @id @default(cuid())
+  sessionId      String
+  session        QuizSession  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  questionId     String
+  question       QuizQuestion @relation(fields: [questionId], references: [id])
+
+  selectedAnswer String
+  isCorrect      Boolean
+  timeTakenMs    Int?
+
+  @@index([sessionId])
+  @@map("quiz_answers")
+}
+
+model LeaderboardEntry {
+  id        String            @id @default(cuid())
+  userId    String
+  user      User              @relation(fields: [userId], references: [id])
+  period    LeaderboardPeriod
+  periodKey String
+  score     Int               @default(0)
+  rank      Int?
+
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  @@unique([userId, period, periodKey])
+  @@index([period, periodKey, score])
+  @@map("leaderboard_entries")
+}
+
+enum LeaderboardPeriod {
+  DAILY
+  WEEKLY
+  ALL_TIME
+}
+
+model Referral {
+  id           String   @id @default(cuid())
+  inviterId    String
+  inviter      User     @relation("ReferralInviter", fields: [inviterId], references: [id])
+  invitedId    String   @unique
+  invited      User     @relation("ReferralInvited", fields: [invitedId], references: [id])
+
+  rewardGiven  Boolean  @default(false)
+  coinsAwarded Int      @default(50)
+
+  createdAt    DateTime @default(now())
+
+  @@index([inviterId])
+  @@map("referrals")
+}
+
+model CoinTransaction {
+  id          String        @id @default(cuid())
+  userId      String
+  user        User          @relation(fields: [userId], references: [id])
+
+  amount      Int
+  type        CoinEventType
+  description String?
+  referenceId String?
+
+  createdAt   DateTime      @default(now())
+
+  @@index([userId])
+  @@index([userId, createdAt])
+  @@map("coin_transactions")
+}
+
+enum CoinEventType {
+  QUIZ_COMPLETE
+  DAILY_LOGIN
+  STREAK_BONUS
+  REFERRAL_INVITE
+  REFERRAL_SIGNUP
+  REWARDED_AD
+  SPENT
+}
+
+model DailyLogin {
+  id     String   @id @default(cuid())
+  userId String
+  user   User     @relation(fields: [userId], references: [id])
+  date   DateTime @db.Date
+
+  @@unique([userId, date])
+  @@index([userId])
+  @@map("daily_logins")
+}
